@@ -30,10 +30,13 @@ Updated as components land.
 - ✅ Key custody discussion + options (TPM / memory-only / rotation) — SPEC §8, ADR 0001
 
 ## Collector + detection engine (`collector/`)
-- ⬜ MySQL schema (`lsa_observations`, `attestations`, `alerts`)
-- ⬜ Append-only log with `prev_hash` chaining
-- ⬜ Merkle tree + periodic signed root (RFC 6962 style)
-- ⬜ Detection engine correlating observations against attestations
+- ✅ MySQL schema (`lsa_observations`, `attestations`, `alerts`) + append-only triggers (`schema.sql`)
+- ✅ Append-only log with `prev_hash` chaining (`storage.py`, SQLite reference backend)
+- ✅ Merkle tree + inclusion/consistency proofs + signed root (RFC 6962) (`merkle.py`)
+- ✅ Detection engine correlating observations against attestations (`detection.py`)
+- ✅ Python attestation verify mirroring the C agent byte-for-byte (`attest.py`)
+- ✅ 50 pytest cases, ruff + mypy clean; CI incl. C⇄Python compat check
+- 🟡 Live MySQL backend adapter (schema shipped; app runs on SQLite today)
 
 ## Hardening (`hardening/`)
 - ⬜ Config auditor: `passive-interface`, HMAC-SHA-256 auth (RFC 5709), port-security

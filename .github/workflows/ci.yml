@@ -75,22 +75,56 @@ jobs:
           ./build/vigia-attest -k /tmp/router1.sk -i /tmp/lsa.bin --self-check | tee /tmp/att.json
           grep -q '"sig"' /tmp/att.json
 
-  lint-python:
-    name: python — lint & types (collector/hardening)
+  collector:
+    name: collector (Python) — lint, types, tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install tooling
-        run: pip install ruff mypy
+      - name: Install collector + dev tools
+        working-directory: collector
+        run: pip install -e '.[dev]'
       - name: Ruff
+        working-directory: collector
+        run: ruff check vigia_collector tests
+      - name: Mypy
+        working-directory: collector
+        run: mypy vigia_collector
+      - name: Pytest
+        working-directory: collector
+        run: pytest -q
+
+  compat:
+    name: compat — C agent ⇄ Python collector
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install toolchain
         run: |
-          if compgen -G "collector/**/*.py" > /dev/null || \
-             compgen -G "hardening/**/*.py" > /dev/null; then
-            ruff check collector hardening || true
-          else
-            echo "no python yet; skipping"
-          fi
-        shell: bash
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc make pkg-config libsodium-dev
+      - name: Build the C attestation tools
+        working-directory: attestation
+        run: make tools
+      - name: Install the Python collector
+        working-directory: collector
+        run: pip install -e .
+      - name: C signs, Python verifies the same message
+        run: |
+          set -euo pipefail
+          printf '\x00\x14\x22\x01\x0a\x00\x00\x01\x0a\x00\x00\x01\x80\x00\x00\x02\x00\x00\x00\x18\xde\xad\xbe\xef' > /tmp/lsa.bin
+          attestation/build/vigia-keygen -o /tmp/r1 >/dev/null
+          attestation/build/vigia-attest -k /tmp/r1.sk -i /tmp/lsa.bin > /tmp/att.json
+          python - <<'PY'
+          import json
+          from vigia_collector.attest import Attestation
+          att = Attestation.from_json(json.load(open("/tmp/att.json")))
+          assert att.verify(), "Python failed to verify the C agent's signature"
+          print("OK: cross-language attestation verified")
+          PY
