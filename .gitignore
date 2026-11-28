@@ -37,6 +37,9 @@ build/
 lab/clab-*/
 *.tar
 
+# Logs / scratch
+*.log
+
 # Editor / OS
 .vscode/
 .idea/

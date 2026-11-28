@@ -39,8 +39,11 @@ Updated as components land.
 - 🟡 Live MySQL backend adapter (schema shipped; app runs on SQLite today)
 
 ## Hardening (`hardening/`)
-- ⬜ Config auditor: `passive-interface`, HMAC-SHA-256 auth (RFC 5709), port-security
-- ⬜ HKDF per-link key-rotation daemon with overlapping key-chain lifetimes
+- ✅ Config auditor: `passive-interface` on access, RFC 5709 HMAC-SHA-256, rejects cleartext/MD5 (`auditor.py`)
+- ✅ HKDF per-link key derivation + rotating FRR key chains with overlapping lifetimes (`hkdf_rotate.py`)
+- ✅ Tests incl. the RFC 5869 Appendix-A HKDF vectors; ruff + mypy clean
+- ✅ CI audits the insecure lab config (must flag) and the hardened sample (must pass)
+- ⬜ Port-security: switch-side control, documented as out of FRR-audit scope
 
 ## Lab (`lab/`)
 - ✅ containerlab topology: 5 FRR routers, two areas (r3 ABR), access segment, attacker + sensor, mgmt=OOB (`topology.clab.yml`)

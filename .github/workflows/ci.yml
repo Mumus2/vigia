@@ -96,6 +96,38 @@ jobs:
         working-directory: collector
         run: pytest -q
 
+  hardening:
+    name: hardening (Python) — auditor + HKDF rotation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install hardening + dev tools
+        working-directory: hardening
+        run: pip install -e '.[dev]'
+      - name: Ruff
+        working-directory: hardening
+        run: ruff check vigia_hardening tests
+      - name: Mypy
+        working-directory: hardening
+        run: mypy vigia_hardening
+      - name: Pytest (incl. RFC 5869 HKDF vectors)
+        working-directory: hardening
+        run: pytest -q
+      - name: Auditor catches the insecure lab config, passes the hardened one
+        working-directory: hardening
+        run: |
+          set -euo pipefail
+          # Insecure config must yield at least one critical (exit 1 w/ --strict).
+          if python -m vigia_hardening audit samples/r5-insecure.conf \
+               --access eth2 --strict; then
+            echo "expected findings on the insecure config" >&2; exit 1
+          fi
+          # Hardened config must be clean.
+          python -m vigia_hardening audit samples/r5-hardened.conf --strict
+
   lab:
     name: lab — attack forging (pure)
     runs-on: ubuntu-latest
