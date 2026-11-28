@@ -47,6 +47,34 @@ jobs:
           ./build/fuzz_parse -runs=1000000 -max_len=2048 -timeout=15 \
             -error_exitcode=1 fuzz-corpus
 
+  attestation:
+    name: attestation (C) — Ed25519 agent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc make pkg-config libsodium-dev
+      - name: Unit tests (ASan + UBSan, + SHA-256 cross-check)
+        working-directory: attestation
+        run: make test
+      - name: Build tools
+        working-directory: attestation
+        run: make tools
+      - name: End-to-end — keygen, attest an LSA, self-check
+        working-directory: attestation
+        run: |
+          set -euo pipefail
+          # A minimal valid Router-LSA (20-byte header + 4-byte body),
+          # LS checksum left as-is (the agent does not require a valid LS
+          # checksum to attest — it signs the body digest).
+          printf '\x00\x14\x22\x01\x0a\x00\x00\x01\x0a\x00\x00\x01\x80\x00\x00\x02\x00\x00\x00\x18\xde\xad\xbe\xef' > /tmp/lsa.bin
+          ./build/vigia-keygen -o /tmp/router1
+          ./build/vigia-attest -k /tmp/router1.sk -i /tmp/lsa.bin --self-check | tee /tmp/att.json
+          grep -q '"sig"' /tmp/att.json
+
   lint-python:
     name: python — lint & types (collector/hardening)
     runs-on: ubuntu-latest

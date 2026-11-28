@@ -22,9 +22,12 @@ Updated as components land.
 - ⬜ Hardening disassembly recipe wired as a hard CI gate (partial: `tools/verify-hardening.sh`)
 
 ## Attestation agent (`attestation/`)
-- ⬜ Ed25519 signing of `(router-id, type, lsid, seq, SHA-256(body))` via libsodium
-- ⬜ Out-of-band transport to the collector
-- ⬜ Key custody discussion + options (TPM / memory-only / rotation)
+- ✅ Ed25519 signing of `(router-id, type, lsid, seq, SHA-256(body))` via libsodium (`attest.c`)
+- ✅ Fixed 58-byte domain-separated signed message (C ⇄ Python compatible)
+- ✅ `vigia-keygen`, `vigia-attest` tools; JSON attestation record
+- ✅ Tests incl. cross-check that agent (libsodium) and sensor SHA-256 agree
+- 🟡 Out-of-band transport to the collector (record format defined; wiring in `lab/`)
+- ✅ Key custody discussion + options (TPM / memory-only / rotation) — SPEC §8, ADR 0001
 
 ## Collector + detection engine (`collector/`)
 - ⬜ MySQL schema (`lsa_observations`, `attestations`, `alerts`)
