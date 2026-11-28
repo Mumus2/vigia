@@ -96,6 +96,20 @@ jobs:
         working-directory: collector
         run: pytest -q
 
+  lab:
+    name: lab — attack forging (pure)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Forge tests (OSPF LSU checksum, disguise)
+        working-directory: lab/attacks
+        run: python -m pytest -q test_lsa_forge.py
+
   compat:
     name: compat — C agent ⇄ Python collector
     runs-on: ubuntu-latest

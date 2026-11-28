@@ -43,9 +43,11 @@ Updated as components land.
 - ⬜ HKDF per-link key-rotation daemon with overlapping key-chain lifetimes
 
 ## Lab (`lab/`)
-- ⬜ containerlab topology: 5–7 FRR routers, two areas, access switch, attacker + mgmt VLANs
-- ⬜ One-command bring-up
-- ⬜ Attack reproduction scripts (isolated lab only)
+- ✅ containerlab topology: 5 FRR routers, two areas (r3 ABR), access segment, attacker + sensor, mgmt=OOB (`topology.clab.yml`)
+- ✅ FRR configs per router; r5 access port insecure on purpose (`configs/`)
+- ✅ One-command bring-up / teardown (`up.sh`, `down.sh`)
+- ✅ Attack forging library + guarded lab-only injector (`attacks/`), unit-tested in CI
+- 🟡 Live end-to-end run (needs a Docker+containerlab host; not runnable in CI)
 
 ## Detection matrix (`docs/DETECTION-MATRIX.md`)
 - ⬜ Per-attack results: detected? latency? false positives? + where VIGIA fails

@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0
+# VIGIA lab — 5 FRR routers in two OSPF areas, an access segment with an
+# attacker and the passive sensor, and the containerlab management network
+# standing in for the out-of-band attestation channel.
+#
+#   area 0 (backbone):  r1 — r2 — r3   (triangle: r1—r2, r2—r3, r1—r3)
+#   area 1:             r3(ABR) — r4 — r5
+#   access segment:     r5 — [br-access] — attacker, sensor   (10.1.50.0/24)
+#
+# The whole thing is isolated: there is no link to the outside world. The
+# management network (172.30.30.0/24) is the OOB plane; in a real deployment
+# the attestation agents ship signatures over it, never over the OSPF VLANs.
+#
+# Bring up with ./up.sh (creates the host bridge, then `clab deploy`).
+
+name: vigia
+
+mgmt:
+  network: vigia-mgmt
+  ipv4-subnet: 172.30.30.0/24
+
+topology:
+  kinds:
+    linux:
+      # Pin to a tag your host can pull; adjust if this one is unavailable.
+      image: quay.io/frrouting/frr:10.2.1
+
+  nodes:
+    r1:
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r1/frr.conf:/etc/frr/frr.conf
+    r2:
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r2/frr.conf:/etc/frr/frr.conf
+    r3:
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r3/frr.conf:/etc/frr/frr.conf
+    r4:
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r4/frr.conf:/etc/frr/frr.conf
+    r5:
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/r5/frr.conf:/etc/frr/frr.conf
+
+    # Host Linux bridge (created by up.sh) forming the multi-access segment.
+    br-access:
+      kind: bridge
+
+    # Attacker on the "user" VLAN. netshoot ships scapy/tcpdump; the attack
+    # harness is bind-mounted read-only at /opt/attacks.
+    attacker:
+      kind: linux
+      image: nicolaka/netshoot:latest
+      binds:
+        - attacks:/opt/attacks:ro
+      exec:
+        - ip addr add 10.1.50.66/24 dev eth1
+        - ip link set eth1 up
+
+    # Passive sensor. Debian base + the repo bind-mounted; build & run per
+    # README (first boot needs internet to apt-install build deps).
+    sensor:
+      kind: linux
+      image: debian:stable
+      binds:
+        - ../:/opt/vigia:ro
+      exec:
+        - ip link set eth1 promisc on up
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]      # area 0
+    - endpoints: ["r2:eth2", "r3:eth1"]      # area 0
+    - endpoints: ["r1:eth2", "r3:eth2"]      # area 0
+    - endpoints: ["r3:eth3", "r4:eth1"]      # area 1
+    - endpoints: ["r4:eth2", "r5:eth1"]      # area 1
+    - endpoints: ["r5:eth2", "br-access:r5"]        # access segment
+    - endpoints: ["attacker:eth1", "br-access:att"] # access segment
+    - endpoints: ["sensor:eth1", "br-access:sns"]   # access segment (tap)
