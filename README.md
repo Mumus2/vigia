@@ -1,11 +1,18 @@
 # VIGIA
 
+[![ci](https://github.com/Mumus2/vigia/actions/workflows/ci.yml/badge.svg)](https://github.com/Mumus2/vigia/actions/workflows/ci.yml)
+
 **V**erificação de **I**ntegridade do **G**rafo **I**GP com **A**testação —
 origin validation for the OSPF control plane ("an RPKI for IGP").
 
-> **Status:** early development. The repository is being built component by
-> component. See [`docs/SPEC.md`](docs/SPEC.md) for the full design and
-> [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is implemented and what is not.
+> **Status:** early but end-to-end. All components have a first, tested
+> implementation and every push is gated by CI (unit tests under
+> ASan/UBSan, parser fuzzing, Ed25519 and Merkle tests, a C⇄Python
+> cross-language check, and a reproducible detection matrix). See
+> [`docs/ROADMAP.md`](docs/ROADMAP.md) for the exact per-component state,
+> [`docs/SPEC.md`](docs/SPEC.md) for the design, and
+> [`docs/DETECTION-MATRIX.md`](docs/DETECTION-MATRIX.md) for what VIGIA
+> catches — and what it does not.
 
 ## The problem
 
