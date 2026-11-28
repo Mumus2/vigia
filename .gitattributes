@@ -1,0 +1,9 @@
+# Normalise to LF everywhere: this project is built and tested on Linux (CI,
+# WSL). CRLF in shell scripts or Makefiles breaks those tools.
+* text=auto eol=lf
+*.sh text eol=lf
+Makefile text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.yml text eol=lf
+*.md text eol=lf

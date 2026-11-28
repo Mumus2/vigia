@@ -1,0 +1,45 @@
+# C build artifacts
+*.o
+*.a
+*.so
+*.out
+sensor/build/
+sensor/bin/
+attestation/build/
+attestation/bin/
+fuzz-corpus/
+crash-*
+*.gcda
+*.gcno
+*.gcov
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Secrets / keys (never commit these)
+*.key
+*.pem
+*.ed25519
+*_sk
+*_secret*
+.env
+
+# Lab runtime state
+lab/clab-*/
+*.tar
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

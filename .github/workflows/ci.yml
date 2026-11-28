@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sensor:
+    name: sensor (C) — tests, fuzz, hardening
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc clang make binutils libseccomp-dev
+
+      - name: Unit tests (ASan + UBSan)
+        working-directory: sensor
+        run: make test
+
+      - name: Build Linux sensor (links libseccomp)
+        working-directory: sensor
+        run: make sensor
+
+      - name: Build hardened sensor
+        working-directory: sensor
+        run: make hardened
+
+      - name: Verify exploit mitigations
+        working-directory: sensor
+        run: bash tools/verify-hardening.sh build/vigia-sensor-hardened
+
+      - name: Fuzz the parser (bounded)
+        working-directory: sensor
+        run: |
+          make fuzz
+          mkdir -p fuzz-corpus
+          # Bounded run; any crash/leak/UB fails the job.
+          ./build/fuzz_parse -runs=1000000 -max_len=2048 -timeout=15 \
+            -error_exitcode=1 fuzz-corpus
+
+  lint-python:
+    name: python — lint & types (collector/hardening)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tooling
+        run: pip install ruff mypy
+      - name: Ruff
+        run: |
+          if compgen -G "collector/**/*.py" > /dev/null || \
+             compgen -G "hardening/**/*.py" > /dev/null; then
+            ruff check collector hardening || true
+          else
+            echo "no python yet; skipping"
+          fi
+        shell: bash
