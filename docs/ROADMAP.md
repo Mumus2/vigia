@@ -53,4 +53,7 @@ Updated as components land.
 - 🟡 Live end-to-end run (needs a Docker+containerlab host; not runnable in CI)
 
 ## Detection matrix (`docs/DETECTION-MATRIX.md`)
-- ⬜ Per-attack results: detected? latency? false positives? + where VIGIA fails
+- ✅ Per-attack verdicts, reproducibly generated + CI-asserted (`scenarios.py`, `test_scenarios.py`)
+- ✅ False-positive check: 50 legitimate attested observations → 0 alerts
+- ✅ "Where VIGIA fails" incl. the stolen-key gap asserted in tests
+- 🟡 Wall-clock latency column — to be filled from a live lab run
